@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video to Doc</title>
+  <link rel="stylesheet" href="popup-v2.css">
+</head>
+<body>
+  <!-- 主容器 -->
+  <div class="container" id="mainContainer">
+    
+    <!-- 头部 -->
+    <div class="header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="logo">📄</div>
+          <div>
+            <div class="title">Video to Doc</div>
+            <div class="subtitle">AI视频文档转换</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="settingsBtn" title="设置">⚙️</button>
+          <button class="icon-btn" id="userBtn" title="账户">👤</button>
+        </div>
+      </div>
+      
+      <!-- 用户信息栏 -->
+      <div class="user-info hidden" id="userInfo">
+        <div class="user-details">
+          <span class="user-email" id="userEmail">未登录</span>
+          <span class="quota-badge" id="quotaBadge">5次</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式切换 -->
+    <div class="mode-switch">
+      <button class="mode-btn active" id="officialModeBtn">
+        <span class="mode-icon">🏢</span>
+        <span class="mode-text">官方服务</span>
+        <span class="mode-desc">免费5次</span>
+      </button>
+      <button class="mode-btn" id="apiKeyModeBtn">
+        <span class="mode-icon">🔑</span>
+        <span class="mode-text">自有API Key</span>
+        <span class="mode-desc">无限制</span>
+      </button>
+    </div>
+
+    <!-- 主页面 -->
+    <div class="page" id="homePage">
+      <!-- 视频信息 -->
+      <div class="video-info" id="videoInfo">
+        <div class="video-info-content">
+          <div class="video-icon">▶️</div>
+          <div class="video-details">
+            <div class="video-title" id="videoTitle">正在检测视频...</div>
+            <div class="video-platform" id="videoPlatform">请等待</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 语言选择 -->
+      <div class="form-group">
+        <label class="form-label">🌐 目标语言</label>
+        <select class="form-select" id="languageSelect">
+          <option value="zh-CN">中文 (Chinese)</option>
+          <option value="en-US">英语 (English)</option>
+          <option value="ja-JP">日语 (Japanese)</option>
+          <option value="ko-KR">韩语 (Korean)</option>
+          <option value="es-ES">西班牙语 (Spanish)</option>
+          <option value="fr-FR">法语 (French)</option>
+        </select>
+      </div>
+
+      <!-- 处理按钮 -->
+      <button class="primary-btn" id="processBtn">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-text">开始处理</span>
+      </button>
+
+      <!-- 未登录提示（官方服务模式） -->
+      <div class="info-card hidden" id="loginPrompt">
+        <div class="info-icon">🔐</div>
+        <div class="info-content">
+          <div class="info-title">需要登录</div>
+          <div class="info-desc">使用官方服务需要先登录账户</div>
+        </div>
+        <button class="link-btn" id="goToLoginBtn">立即登录</button>
+      </div>
+
+      <!-- API Key未配置提示 -->
+      <div class="info-card hidden" id="apiKeyPrompt">
+        <div class="info-icon">🔑</div>
+        <div class="info-content">
+          <div class="info-title">需要配置API Key</div>
+          <div class="info-desc">使用自有Key模式需要配置AI服务</div>
+        </div>
+        <button class="link-btn" id="goToSettingsBtn">前往配置</button>
+      </div>
+    </div>
+
+    <!-- 登录/注册页面 -->
+    <div class="page hidden" id="authPage">
+      <div class="auth-container">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab">登录</button>
+          <button class="auth-tab" id="registerTab">注册</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <form class="auth-form" id="loginForm">
+          <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" id="loginEmail" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required>
+          </div>
+          <button type="submit" class="primary-btn">
+            <span class="btn-text">登录</span>
+          </button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form class="auth-form hidden" id="registerForm">
+          <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" class="form-input" id="registerUsername" placeholder="请输入用户名">
+          </div>
+          <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" id="registerEmail" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" class="form-input" id="registerPassword" placeholder="至少6个字符" required>
+          </div>
+          <button type="submit" class="primary-btn">
+            <span class="btn-text">注册账号</span>
+          </button>
+          <div class="auth-note">
+            注册即可获得<strong>5次免费</strong>使用机会
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 设置页面 -->
+    <div class="page hidden" id="settingsPage">
+      <div class="settings-container">
+        <div class="settings-header">
+          <button class="back-btn" id="backFromSettings">← 返回</button>
+          <div class="settings-title">API Key配置</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">AI服务提供商</label>
+          <select class="form-select" id="providerSelect">
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="google">Google (Gemini)</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">API密钥</label>
+          <input type="password" class="form-input" id="apiKeyInput" placeholder="输入你的API密钥">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">模型名称</label>
+          <select class="form-select" id="modelSelect">
+            <option value="">请选择模型</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="endpointGroup">
+          <label class="form-label">自定义端点</label>
+          <input type="url" class="form-input" id="endpointInput" placeholder="https://api.example.com/v1">
+        </div>
+
+        <button class="primary-btn" id="saveApiKeyBtn">
+          <span class="btn-text">保存配置</span>
+        </button>
+
+        <div class="settings-note">
+          • API密钥仅存储在本地浏览器中<br>
+          • 支持OpenAI、Anthropic、Google等主流AI服务<br>
+          • 自定义端点适用于私有部署的AI服务
+        </div>
+      </div>
+    </div>
+
+    <!-- 账户页面 -->
+    <div class="page hidden" id="accountPage">
+      <div class="account-container">
+        <div class="settings-header">
+          <button class="back-btn" id="backFromAccount">← 返回</button>
+          <div class="settings-title">我的账户</div>
+        </div>
+
+        <!-- 账户信息 -->
+        <div class="account-card">
+          <div class="account-avatar">👤</div>
+          <div class="account-details">
+            <div class="account-name" id="accountName">未登录</div>
+            <div class="account-email" id="accountEmail">--</div>
+          </div>
+        </div>
+
+        <!-- 配额信息 -->
+        <div class="quota-card">
+          <div class="quota-header">
+            <span class="quota-title">📊 使用配额</span>
+            <span class="quota-plan" id="quotaPlan">免费版</span>
+          </div>
+          <div class="quota-progress">
+            <div class="quota-bar">
+              <div class="quota-fill" id="quotaFill" style="width: 80%"></div>
+            </div>
+            <div class="quota-text">
+              <span id="quotaUsed">1</span> / <span id="quotaTotal">5</span> 次
+            </div>
+          </div>
+        </div>
+
+        <!-- 套餐升级 -->
+        <div class="plans-section">
+          <div class="section-title">💎 升级套餐</div>
+          <div class="plan-card">
+            <div class="plan-header">
+              <div class="plan-name">基础版</div>
+              <div class="plan-price">¥29<span>/月</span></div>
+            </div>
+            <div class="plan-features">
+              <div class="plan-feature">✓ 50次/月</div>
+              <div class="plan-feature">✓ 最长30分钟</div>
+              <div class="plan-feature">✓ 4种语言</div>
+            </div>
+            <button class="plan-btn">立即购买</button>
+          </div>
+          <div class="plan-card plan-pro">
+            <div class="plan-badge">推荐</div>
+            <div class="plan-header">
+              <div class="plan-name">专业版</div>
+              <div class="plan-price">¥99<span>/月</span></div>
+            </div>
+            <div class="plan-features">
+              <div class="plan-feature">✓ 200次/月</div>
+              <div class="plan-feature">✓ 最长2小时</div>
+              <div class="plan-feature">✓ 10+种语言</div>
+              <div class="plan-feature">✓ 批量处理</div>
+              <div class="plan-feature">✓ 导出PDF/Word</div>
+            </div>
+            <button class="plan-btn plan-btn-primary">立即购买</button>
+          </div>
+        </div>
+
+        <!-- 退出登录 -->
+        <button class="logout-btn" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="popup-v2.js"></script>
+</body>
+</html>

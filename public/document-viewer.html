@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Document Viewer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #22c55e;
+    }
+
+    .meta {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+      color: #a3a3a3;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+    }
+
+    .main-content {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .sidebar {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .summary-section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-text {
+      line-height: 1.6;
+      color: #e5e5e5;
+    }
+
+    .key-points {
+      margin-bottom: 24px;
+    }
+
+    .key-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px;
+      background: #0f0f0f;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .key-point-bullet {
+      color: #22c55e;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .segments {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .segment {
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 20px;
+      background: #0f0f0f;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .segment:hover {
+      border-color: #22c55e;
+      background: #1a1a1a;
+    }
+
+    .segment.key-point {
+      border-left: 4px solid #22c55e;
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .segment-header {
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .timestamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #22c55e;
+      color: #0a0a0a;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .timestamp:hover {
+      background: #16a34a;
+    }
+
+    .chapter-tag {
+      background: #2a2a2a;
+      color: #a3a3a3;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .segment-content {
+      line-height: 1.6;
+      color: #e5e5e5;
+    }
+
+    .segment-summary {
+      margin-top: 12px;
+      font-style: italic;
+      color: #a3a3a3;
+      font-size: 14px;
+    }
+
+    .key-indicator {
+      background: #22c55e;
+      color: #0a0a0a;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      margin-left: 8px;
+    }
+
+    .toc {
+      margin-bottom: 24px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #2a2a2a;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .toc-item:hover {
+      color: #22c55e;
+    }
+
+    .toc-item:last-child {
+      border-bottom: none;
+    }
+
+    .toc-title {
+      font-size: 14px;
+      color: #e5e5e5;
+    }
+
+    .toc-time {
+      font-size: 12px;
+      color: #a3a3a3;
+    }
+
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      color: #a3a3a3;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #2a2a2a;
+      border-top: 3px solid #22c55e;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .sidebar {
+        position: static;
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title" id="documentTitle">正在加载文档...</div>
+      <div class="meta">
+        <span id="documentLanguage">语言: -</span>
+        <span id="documentDate">创建时间: -</span>
+        <span id="documentDuration">时长: -</span>
+      </div>
+    </div>
+
+    <div class="loading" id="loadingIndicator">
+      <div class="spinner"></div>
+      <div>正在加载文档内容...</div>
+    </div>
+
+    <div class="content-grid" id="contentGrid" style="display: none;">
+      <div class="main-content">
+        <div class="summary-section">
+          <h2 class="section-title">
+            📋 内容总结
+          </h2>
+          <div class="summary-text" id="summaryContent">
+            正在加载总结...
+          </div>
+        </div>
+
+        <div class="segments" id="segmentsContainer">
+          <!-- 动态生成的段落内容 -->
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="key-points">
+          <h3 class="section-title">
+            🔑 关键要点
+          </h3>
+          <div id="keyPointsList">
+            <!-- 动态生成的关键点 -->
+          </div>
+        </div>
+
+        <div class="toc">
+          <h3 class="section-title">
+            📖 章节目录
+          </h3>
+          <div id="tocList">
+            <!-- 动态生成的目录 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class DocumentViewer {
+      constructor() {
+        this.document = null;
+        this.initializeElements();
+        this.loadDocument();
+      }
+
+      initializeElements() {
+        this.loadingIndicator = document.getElementById('loadingIndicator');
+        this.contentGrid = document.getElementById('contentGrid');
+        this.documentTitle = document.getElementById('documentTitle');
+        this.documentLanguage = document.getElementById('documentLanguage');
+        this.documentDate = document.getElementById('documentDate');
+        this.documentDuration = document.getElementById('documentDuration');
+        this.summaryContent = document.getElementById('summaryContent');
+        this.segmentsContainer = document.getElementById('segmentsContainer');
+        this.keyPointsList = document.getElementById('keyPointsList');
+        this.tocList = document.getElementById('tocList');
+      }
+
+      async loadDocument() {
+        try {
+          // 从URL参数或存储中获取文档ID
+          const urlParams = new URLSearchParams(window.location.search);
+          const documentId = urlParams.get('id');
+          
+          if (!documentId) {
+            throw new Error('未找到文档ID');
+          }
+
+          // 从Chrome存储中获取文档数据
+          if (typeof chrome !== 'undefined' && chrome.storage) {
+            const { processedDocuments } = await chrome.storage.local.get(['processedDocuments']);
+            const documents = processedDocuments || {};
+            this.document = documents[documentId];
+          }
+
+          if (!this.document) {
+            throw new Error('未找到文档数据');
+          }
+
+          this.renderDocument();
+        } catch (error) {
+          console.error('Error loading document:', error);
+          this.showError(error.message);
+        }
+      }
+
+      renderDocument() {
+        // 隐藏加载指示器
+        this.loadingIndicator.style.display = 'none';
+        this.contentGrid.style.display = 'grid';
+
+        // 渲染文档信息
+        this.documentTitle.textContent = this.document.title;
+        this.documentLanguage.textContent = `语言: ${this.getLanguageName(this.document.language)}`;
+        this.documentDate.textContent = `创建时间: ${new Date(this.document.createdAt).toLocaleString()}`;
+        
+        const totalDuration = this.calculateTotalDuration();
+        this.documentDuration.textContent = `时长: ${this.formatTime(totalDuration)}`;
+
+        // 渲染总结
+        this.summaryContent.textContent = this.document.summary;
+
+        // 渲染关键点
+        this.renderKeyPoints();
+
+        // 渲染目录
+        this.renderTableOfContents();
+
+        // 渲染段落
+        this.renderSegments();
+      }
+
+      renderKeyPoints() {
+        this.keyPointsList.innerHTML = '';
+        
+        this.document.keyPoints.forEach((point, index) => {
+          const pointElement = document.createElement('div');
+          pointElement.className = 'key-point';
+          pointElement.innerHTML = `
+            <span class="key-point-bullet">${index + 1}</span>
+            <span>${point}</span>
+          `;
+          this.keyPointsList.appendChild(pointElement);
+        });
+      }
+
+      renderTableOfContents() {
+        this.tocList.innerHTML = '';
+        
+        // 按章节分组
+        const chapters = {};
+        this.document.segments.forEach(segment => {
+          if (segment.chapter) {
+            if (!chapters[segment.chapter]) {
+              chapters[segment.chapter] = [];
+            }
+            chapters[segment.chapter].push(segment);
+          }
+        });
+
+        Object.entries(chapters).forEach(([chapter, segments]) => {
+          const firstSegment = segments[0];
+          const tocItem = document.createElement('div');
+          tocItem.className = 'toc-item';
+          tocItem.innerHTML = `
+            <span class="toc-title">${chapter}</span>
+            <span class="toc-time">${this.formatTime(firstSegment.timestamp)}</span>
+          `;
+          tocItem.addEventListener('click', () => {
+            this.scrollToSegment(firstSegment.id);
+          });
+          this.tocList.appendChild(tocItem);
+        });
+      }
+
+      renderSegments() {
+        this.segmentsContainer.innerHTML = '';
+        
+        this.document.segments.forEach(segment => {
+          const segmentElement = document.createElement('div');
+          segmentElement.className = `segment ${segment.isKeyPoint ? 'key-point' : ''}`;
+          segmentElement.id = segment.id;
+          
+          segmentElement.innerHTML = `
+            <div class="segment-header">
+              <span class="timestamp" data-time="${segment.timestamp}">
+                ⏰ ${this.formatTime(segment.timestamp)}
+              </span>
+              ${segment.chapter ? `<span class="chapter-tag">${segment.chapter}</span>` : ''}
+              ${segment.isKeyPoint ? '<span class="key-indicator">关键</span>' : ''}
+            </div>
+            <div class="segment-content">${segment.content}</div>
+            ${segment.summary ? `<div class="segment-summary">📝 ${segment.summary}</div>` : ''}
+          `;
+
+          // 添加时间戳点击事件
+          const timestampElement = segmentElement.querySelector('.timestamp');
+          timestampElement.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.seekToTime(segment.timestamp);
+          });
+
+          this.segmentsContainer.appendChild(segmentElement);
+        });
+      }
+
+      async seekToTime(timestamp) {
+        try {
+          // 向content script发送跳转消息
+          if (typeof chrome !== 'undefined' && chrome.tabs) {
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (tabs.length > 0) {
+              await chrome.tabs.sendMessage(tabs[0].id, {
+                type: 'SEEK_TO_TIME',
+                time: timestamp
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error seeking to time:', error);
+          alert('无法跳转到指定时间，请确保视频页面仍在打开状态。');
+        }
+      }
+
+      scrollToSegment(segmentId) {
+        const element = document.getElementById(segmentId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+          element.style.background = 'rgba(34, 197, 94, 0.1)';
+          setTimeout(() => {
+            element.style.background = '';
+          }, 2000);
+        }
+      }
+
+      calculateTotalDuration() {
+        if (!this.document.segments.length) return 0;
+        const lastSegment = this.document.segments[this.document.segments.length - 1];
+        return lastSegment.timestamp + lastSegment.duration;
+      }
+
+      formatTime(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+
+        const pad = (num) => num.toString().length < 2 ? '0' + num : num.toString();
+
+        if (hours > 0) {
+          return `${hours}:${pad(minutes)}:${pad(secs)}`;
+        } else {
+          return `${minutes}:${pad(secs)}`;
+        }
+      }
+
+      getLanguageName(code) {
+        const languages = {
+          'en': '英语',
+          'zh': '中文',
+          'ja': '日语',
+          'ko': '韩语',
+          'es': '西班牙语',
+          'fr': '法语',
+          'de': '德语',
+          'ru': '俄语',
+          'ar': '阿拉伯语',
+          'pt': '葡萄牙语'
+        };
+        return languages[code] || code;
+      }
+
+      showError(message) {
+        this.loadingIndicator.innerHTML = `
+          <div style="color: #ef4444; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+            <div>加载失败: ${message}</div>
+          </div>
+        `;
+      }
+    }
+
+    // 初始化文档查看器
+    document.addEventListener('DOMContentLoaded', () => {
+      new DocumentViewer();
+    });
+  </script>
+</body>
+</html>

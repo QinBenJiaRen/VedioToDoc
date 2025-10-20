@@ -1,0 +1,57 @@
+{
+  "name": "video-to-doc-extension",
+  "version": "1.0.0",
+  "description": "A browser extension for converting video content to structured documents using AI",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:extension": "npm run build && npm run copy:extension",
+    "copy:extension": "node scripts/copy-extension.js",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^3.3.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
+    "lucide-react": "^0.292.0",
+    "clsx": "^2.0.0",
+    "class-variance-authority": "^0.7.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "eslint-config-next": "^14.0.0",
+    "@types/chrome": "^0.0.251",
+    "fs-extra": "^11.1.1",
+    "@types/fs-extra": "^11.0.4"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "video-to-doc@qinbenjiaren.com"
+    }
+  },
+  "homepage": "https://github.com/QinBenJiaRen/VedioToDoc",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/QinBenJiaRen/VedioToDoc.git"
+  },
+  "keywords": [
+    "browser-extension",
+    "video-processing",
+    "ai-translation",
+    "next.js",
+    "chrome-extension",
+    "edge-extension"
+  ],
+  "author": "QinBenJiaRen",
+  "license": "MIT"
+}
